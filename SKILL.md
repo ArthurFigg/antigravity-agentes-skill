@@ -51,7 +51,7 @@ Leia o prompt da ideia e confira cada linha da tabela contra ele. Se o mapa de c
 | Comando que "pediria aprovação" | Provado no preset Turbo: nada pede; `sudo` vira root; só falha o que o sistema nega | A segurança está no que o agente alcança (segredos, plugins, repositório), não em pedir licença. Ideia que depende de "o agente pede e eu aprovo" não cabe |
 | Automation agendada com o PC **desligado** | Provado em 13/12/2026 (uma noite, rodada das 1h: memória, Doc e branch) | Cabe. Ideia que exige **dias seguidos** sem pular ainda depende de prova (1 noite só) |
 | Custo na cota do Google AI Pro | Medido: execução curta ~1% da cota semanal e ~1,5% da de 5 h; rodada com 4 tarefas (Drive, git, navegador, Mem0) ~3% de cada (números inteiros, estimativa) | Muitas execuções por dia ou muita leitura de Drive pode estourar. Rodada ainda maior que essa: não medida |
-| Navegador web do agente | **Não tem** (13/12/2026): só `google:browse`, um extrator de texto que recusou `https://example.com` | Ideia que precisa clicar em site ou ler página não cabe. Texto de site só por `curl`/`python` |
+| Navegador web do agente | **Não apareceu** na rodada de Automation (13/12/2026): só `google:browse`, um extrator de texto, que recusou `https://example.com`. A documentação diz que Remote Agents têm navegador embutido; causa não confirmada (pode ser a rodada sem supervisão, que nega o que pediria aprovação). Falta testar em conversa normal com `/browser` | Não prometa navegador. Texto de site só por `curl` ou `python` |
 
 **Veredito, em uma de três frases:** "cabe como está", "cabe com estes ajustes" (liste cada um e o porquê) ou "não cabe" (diga qual limite bate). Se depende de algo não provado, diga isso e proponha criar a prova **antes** do agente.
 
@@ -202,7 +202,7 @@ Diagnóstico do 401, em ordem: (1) segredo duplicado em outro nível; (2) Refres
 # O QUE NÃO ESTÁ PROVADO (não prometa)
 
 - Rodar em **dias seguidos** sem pular: só 1 noite conferida (13/12/2026); depende de uma Automation de teste agendada por mais dias. (PC desligado e execução agendada: provados nessa noite.)
-- Push na `main` (recusado com 403), navegador web do agente (não existe) e rodada maior que a de 4 tarefas (só essa foi medida). Criar `.txt` no Drive e escrever em Google Doc estão provados.
+- Push na `main` (recusado com 403), navegador web do agente (não apareceu na Automation; falta testar em conversa normal) e rodada maior que a de 4 tarefas (só essa foi medida). Criar `.txt` no Drive e escrever em Google Doc estão provados.
 
 Se o agente novo depende de algum desses, **crie a prova antes do agente**.
 
