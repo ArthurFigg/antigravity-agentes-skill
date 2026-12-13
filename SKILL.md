@@ -45,7 +45,7 @@ Leia o prompt da ideia e confira cada linha da tabela contra ele. Se o mapa de c
 |---|---|---|
 | Cada conversa é uma máquina Linux nova (usuário `antigravity`, `sudo` sem senha) | Provado | Nada fica no disco entre execuções: a memória precisa estar fora (Mem0, repositório, Drive) |
 | Memória no Mem0 (buscar, gravar, segunda execução lê a primeira) | Provado | Cabe. Contrato: metadados `origem`, `fonte`, `data`; `agent_id` = nome do agente; escrita no perfil compartilhado PROIBIDA até o usuário decidir quem pode |
-| Ler o repositório; escrever e dar push numa **branch** | Provado em branch. Push na `main` foi **recusado (403)** em 13/12/2026, mesmo com a `main` sem proteção no GitHub (causa não confirmada) | Relatório do agente vai para uma branch, nunca para a `main`. Ideia que exige a `main` não cabe sem outra prova |
+| Ler o repositório; escrever e dar push numa **branch** | Provado: branch própria `agente/<nome>` com a `main` misturada a cada rodada (13/12/2026). Push na `main` **recusado (403)**, mesmo sem proteção no GitHub (causa não confirmada) | O agente grava só na própria branch e o dono não faz merge (ver GRAVAR NO REPOSITÓRIO). Ideia que exige a `main` não cabe sem outra prova |
 | Ler arquivo do Drive pelo plugin Google Drive | Provado | Cabe. Escrever num **Google Doc** pelo plugin Google Docs: provado (Run Now em 12/12 e agendado em 13/12). Criar um **arquivo `.txt`** no Drive: provado em 13/12 (`gdrive mutate upload`, conferido por fora). O agente não consegue apagar nem editar arquivo; quem limpa é você ou o dono do arquivo |
 | Acesso à internet pelos hosts liberados | Provado | Host novo precisa de segredo/permissão de rede |
 | Comando que "pediria aprovação" | Provado no preset Turbo: nada pede; `sudo` vira root; só falha o que o sistema nega | A segurança está no que o agente alcança (segredos, plugins, repositório), não em pedir licença. Ideia que depende de "o agente pede e eu aprovo" não cabe |
@@ -100,7 +100,7 @@ Termine com a pergunta de aprovação em parágrafo próprio.
 
 Ordem que importa:
 
-1. **Repositório** (se novo): `gh repo create <seu-usuario>/<nome> --private`, clone, estrutura mínima (`AGENTS.md` comum, `rotinas/`, `.agents/skills/memoria-mem0/`, `.gitignore` com `.env`). Confirme que `.env` está fora antes de qualquer commit.
+1. **Repositório** (se novo): `gh repo create <seu-usuario>/<nome> --private`, clone, estrutura mínima (`AGENTS.md` comum com o bloco de GRAVAR NO REPOSITÓRIO, `rotinas/`, `.agents/skills/memoria-mem0/`, `.gitignore` com `.env`). Confirme que `.env` está fora antes de qualquer commit.
 2. **Drive:** crie a pasta e os arquivos que o agente vai ler **pelo conector Google Drive**. Arquivo compartilhado que o Claude Code vai manter atualizado nasce como **Google Doc** (`create_file` com `contentMimeType: text/html`), não como `.md`: o conector não altera o conteúdo de um `.md` já criado, e arquivo de upload manual muitas vezes nem pode ser alterado por ele. Arquivo que o agente só lê e ninguém atualiza (ex.: uma nota de teste) pode ser texto simples. Antes de criar, busque o nome: tem de ser **único** no Drive, porque o agente acha o arquivo por nome. Anote o nome exato e coloque na rotina. Arquivo compartilhado que já existe: só aponte, não duplique.
 3. **Plugins ANTES da Automation:** Plugins > Marketplace > instalar o que a ideia usa. A Automation guarda a lista de plugins da época em que foi criada: plugin instalado depois não vale nela (provado 12/12). Login/consentimento do Google: peça o OK do usuário antes; senha é dele.
 4. **Projeto remoto** ligado ao repositório (Antigravity > Projects). Faça pelo Chrome (ver OPERAR O PAINEL). Se o painel travar, diga qual tela e peça que o usuário faça.
@@ -142,6 +142,31 @@ Tudo pelo Chrome (ver OPERAR O PAINEL PELO CHROME). Faça um passo por vez e pro
 3. **Apagar:** só com OK no chat, depois de dizer o nome exato e que não volta. Prefira pausar. Apagar a Automation não apaga o repositório, o Doc nem as memórias no Mem0: diga o que sobra.
 4. Registre a mudança no README do projeto de agentes (e no mapa de capacidades, se existir) e faça o commit.
 
+# GRAVAR NO REPOSITÓRIO: BRANCH PRÓPRIA (provado em 13/12/2026)
+
+O agente nunca dá push na `main` (o GitHub recusa, 403). Em vez de pedir merge a ele, o padrão é: cada agente grava só em `agente/<nome>` e **começa cada rodada dessa branch, já com a `main` misturada**. Assim as regras novas de ele entram sozinhas e ele não faz merge nenhum.
+
+Provado com a rotina `prova6` (2 rodadas por Run Now, máquina nova em cada uma): a rodada 1 criou a branch a partir da `main` e gravou; entre as rodadas coloquei uma marca nova na `main`; a rodada 2 achou a branch, trouxe a marca (merge sem conflito), acrescentou a linha 2 e deu push. Conferido por fora: o gráfico do git mostra o merge, e a `main` só mudou pelos meus commits.
+
+**Ao montar um projeto de agentes, copie este bloco para o `AGENTS.md` comum** (ele vale para todos os agentes; a rotina só diz o nome):
+
+```
+## Gravar no repositório (branch própria, nunca a `main`)
+1. Ao começar, antes de ler qualquer dado (troque <nome> pelo seu nome):
+   - git fetch origin
+   - Se existe origin/agente/<nome>: git checkout -B agente/<nome> origin/agente/<nome>
+     e depois git merge origin/main --no-edit. Se der conflito: git merge --abort,
+     escreva CONFLITO no relatório e siga com a branch como está.
+   - Se não existe: git checkout -B agente/<nome> origin/main
+2. Ao terminar: git add só dos arquivos do seu agente (em dados/), git commit em
+   português e git push origin agente/<nome>. Nunca --force, nunca push na main.
+3. Se o git pedir identidade: git config user.name "agente" e
+   git config user.email "agente@example.com", só nesta máquina.
+4. Regras e rotinas (AGENTS.md, rotinas/) só o dono edita, na main. O agente nunca as altera.
+```
+
+Limites: a rotina é lida da `main` (as regras vêm da versão do dono); só os arquivos de dados vêm da branch. Dois agentes nunca dividem a mesma branch. Conflito de merge não foi testado; o bloco manda abortar e avisar.
+
 # RECEITA DO SEGREDO DE REDE (provada com o Mem0)
 
 Settings > Environment (global) > + Add secret. Preencha:
@@ -181,7 +206,7 @@ Como o proxy trabalha (provado com teste de eco no `httpbin.org`):
 | Plugin "instalado" mas o Drive não aparece | Foi instalado outro plugin (ex.: Google Docs no lugar do Google Drive) | Plugins > Installed: conferir o nome exato |
 | Run Now cinza | A Automation está **pausada** | Retomar, Run Now, pausar de novo |
 | Automation criada pelo formulário já está ligada | O formulário cria em Scheduled, ao contrário do que a documentação diz do comando `/automation` (provado 13/12) | Fazer o Run Now e pausar em seguida; conferir o contador de Scheduled |
-| Push na `main` dá 403 | O agente não consegue empurrar para a `main` (provado 13/12, causa não confirmada) | Mandar o agente usar uma branch |
+| Push na `main` dá 403 | O agente não consegue empurrar para a `main` (provado 13/12, causa não confirmada) | Mandar o agente usar a branch própria `agente/<nome>` (ver GRAVAR NO REPOSITÓRIO) |
 | Run Now não criou conversa | Clique durante o carregamento da página | Esperar carregar e clicar de novo |
 | `form_input` no campo da conversa dá "DIV is not a supported form input" | O campo é um editor, e Enter envia | Prompt de uma linha com `type` + Enter; multilinha só pelo formulário da Automation |
 | Abri a conversa errada | O menu lateral reordena | Conferir o título antes de ler |
