@@ -86,7 +86,7 @@ Ordem que importa:
 1. **Repositório** (se novo): `gh repo create <seu-usuario>/<nome> --private`, clone, estrutura mínima (`AGENTS.md` comum, `rotinas/`, `.agents/skills/memoria-mem0/`, `.gitignore` com `.env`). Confirme que `.env` está fora antes de qualquer commit.
 2. **Drive:** crie a pasta e os arquivos que o agente vai ler **pelo conector Google Drive**. Arquivo compartilhado que o Claude Code vai manter atualizado nasce como **Google Doc** (`create_file` com `contentMimeType: text/html`), não como `.md`: o conector não altera o conteúdo de um `.md` já criado, e arquivo de upload manual muitas vezes nem pode ser alterado por ele. Arquivo que o agente só lê e ninguém atualiza (ex.: uma nota de teste) pode ser texto simples. Antes de criar, busque o nome: tem de ser **único** no Drive, porque o agente acha o arquivo por nome. Anote o nome exato e coloque na rotina. Arquivo compartilhado que já existe: só aponte, não duplique.
 3. **Plugins ANTES da Automation:** Plugins > Marketplace > instalar o que a ideia usa. A Automation guarda a lista de plugins da época em que foi criada: plugin instalado depois não vale nela (provado 12/12). Login/consentimento do Google: peça o OK do usuário antes; senha é dele.
-4. **Projeto remoto** ligado ao repositório (Antigravity > Projects). Se o painel travar, diga qual tela e peça que o usuário faça.
+4. **Projeto remoto** ligado ao repositório (Antigravity > Projects). Faça pelo Chrome (ver OPERAR O PAINEL). Se o painel travar, diga qual tela e peça que o usuário faça.
 5. **Segredo de rede**, só se for serviço novo (ver receita). Você preenche tudo e para antes do campo da chave.
 6. **Rotina:** escreva `rotinas/<nome>.md` no molde de uma rotina de teste simples (`rotinas/eco.md`): identidade com o nome do agente, passos numerados, relatório de linhas fixas e as duas frases finais "Não peça aprovação" e "Se um comando for negado, anote em NEGADO e siga". Não repita o que está no `AGENTS.md`.
 7. **Commit e push** (com a mensagem confirmada pelo usuário). A máquina da nuvem baixa o repositório do GitHub: arquivo que não foi enviado não existe para o agente.
@@ -181,9 +181,21 @@ Se o agente novo depende de algum desses, **crie a prova antes do agente**.
 
 # OPERAR O PAINEL PELO CHROME
 
-- O layout muda (o tamanho da janela muda as coordenadas): tire print antes de clicar.
+**Objetivo da skill: o usuário não precisa abrir o Antigravity. Tudo o que é painel (Automations, Plugins, Settings, conversas) você faz pelo Chrome. Só a chave do segredo vem dele, colada por ele.** Só peça algo no painel se a tela travar de verdade, e diga qual tela.
+
+Caminho provado (13/12/2026), Antigravity Web:
+
+1. Abra `https://antigravity.google.com/u/1/remote` numa aba do grupo do Chrome (o `u/1` é o índice da conta; confira o nome na tela inicial: "Welcome back, <nome>").
+2. **Conta errada é comum:** o Chrome pode abrir em outra conta Google (outra pessoa da casa). Clique no avatar, canto superior direito, e escolha a conta do usuário **que já está na lista**. Isso abre uma aba nova em `/u/N/remote`; feche a antiga e use `tabs_context_mcp` com `createIfEmpty` para pegar o grupo de novo (a aba nova fica fora do grupo). **Nunca digite senha nem adicione conta:** se a conta não estiver na lista, pare e peça que ele entre.
+3. O botão de alternar menu lateral (ícone no topo, Ctrl+B) abre: New Conversation, **Automations**, Plugins, Remote Control, Projects, Settings.
+4. **Automations** (`/u/N/remote/sidecars`): lista "Scheduled" e "Paused". Cada linha tem ▶ (Run Now), menu ⋮ e um **interruptor**. Para **pausar**, clique no interruptor: a linha desce para "Paused" (prova: o contador de Scheduled cai). Para ligar, o mesmo. Acima da lista: **Refresh all credentials** e **New**. Prefira pausar a apagar; apagar só com OK dele no chat.
+5. `antigravity.google` (sem `.com`) é só a vitrine: o botão "Abrir app da Web" leva ao `.com`. O CLI `agy` **não** tem comando para Automations (só `plugin`, `mcp`, `remote-control`, `usage`...), e `~/.gemini/config/sidecars` é de Automation **local** (a da nuvem não aparece lá).
+
+Cuidados:
+- O layout muda (o tamanho da janela muda as coordenadas): tire print antes de clicar e depois, para provar o efeito.
 - Ação de espera: no máximo 10 s por chamada. Uma execução leva de 10 s a 1 min; espere até 4 min antes de dar por falha.
 - Abra aba nova para o painel do Mem0 e feche ao terminar. Não toque na aba do formulário enquanto o usuário cola a chave. Se a aba do grupo sumir, refaça `tabs_context_mcp` e use o novo id.
+- Se a extensão do Chrome não estiver conectada e o Chrome estiver fechado, abra-o pelo PowerShell (`Start-Process chrome.exe <url>`) e tente de novo.
 - Confirme o **nome** na janela de apagar antes de confirmar.
 
 # ENTREGA
