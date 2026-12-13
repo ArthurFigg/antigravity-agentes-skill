@@ -100,7 +100,7 @@ Termine com a pergunta de aprovação em parágrafo próprio.
 
 Ordem que importa:
 
-1. **Repositório** (se novo): `gh repo create <seu-usuario>/<nome> --private`, clone, estrutura mínima (`AGENTS.md` comum com o bloco de GRAVAR NO REPOSITÓRIO, `rotinas/`, `.agents/skills/memoria-mem0/`, `.gitignore` com `.env`). Confirme que `.env` está fora antes de qualquer commit.
+1. **Repositório** (se novo): `gh repo create <seu-usuario>/<nome> --private`, clone, estrutura mínima (`AGENTS.md` comum com o bloco de GRAVAR NO REPOSITÓRIO, `rotinas/`, `.agents/skills/memoria-mem0/`, `.gitignore` com `.env`) **e as peças de `modelos/` desta skill**: `scripts/agente_vivo.py`, `scripts/conferir_relatorio.py`, `scripts/__init__.py`, `.github/workflows/agente-vivo.yml`, `agentes-ativos.txt` e os dois testes em `tests/` (ver VIGIAR E CONFERIR). O `pyproject.toml` precisa de `pythonpath = ["."]` no pytest. Confirme que `.env` está fora antes de qualquer commit.
 2. **Drive:** crie a pasta e os arquivos que o agente vai ler **pelo conector Google Drive**. Arquivo compartilhado que o Claude Code vai manter atualizado nasce como **Google Doc** (`create_file` com `contentMimeType: text/html`), não como `.md`: o conector não altera o conteúdo de um `.md` já criado, e arquivo de upload manual muitas vezes nem pode ser alterado por ele. Arquivo que o agente só lê e ninguém atualiza (ex.: uma nota de teste) pode ser texto simples. Antes de criar, busque o nome: tem de ser **único** no Drive, porque o agente acha o arquivo por nome. Anote o nome exato e coloque na rotina. Arquivo compartilhado que já existe: só aponte, não duplique.
 3. **Plugins ANTES da Automation:** Plugins > Marketplace > instalar o que a ideia usa. A Automation guarda a lista de plugins da época em que foi criada: plugin instalado depois não vale nela (provado 12/12). Login/consentimento do Google: peça o OK do usuário antes; senha é dele.
 4. **Projeto remoto** ligado ao repositório (Antigravity > Projects). Faça pelo Chrome (ver OPERAR O PAINEL). Se o painel travar, diga qual tela e peça que o usuário faça.
@@ -137,6 +137,7 @@ Como (etapas grandes: proponha e espere o OK):
 
 Tudo pelo Chrome (ver OPERAR O PAINEL PELO CHROME). Faça um passo por vez e prove com print.
 
+0. **Em qualquer um dos três:** tire (ou, ao religar, ponha de volta) a linha do agente em `agentes-ativos.txt` e dê commit e push.
 1. **Pausar** ("tirar", "desligar"): na aba Automations, clique no interruptor da linha. Prova: a linha desce para "Paused" e o contador de "Scheduled" cai. Pode fazer direto quando ele pedir. Não afeta o repositório, o Drive nem a memória do agente.
 2. **Religar:** só com OK dele no chat. Mesmo interruptor; confira "Next ..." na linha.
 3. **Apagar:** só com OK no chat, depois de dizer o nome exato e que não volta. Prefira pausar. Apagar a Automation não apaga o repositório, o Doc nem as memórias no Mem0: diga o que sobra.
@@ -163,6 +164,13 @@ Provado com a rotina `prova6` (2 rodadas por Run Now, máquina nova em cada uma)
 3. Se o git pedir identidade: git config user.name "agente" e
    git config user.email "agente@example.com", só nesta máquina.
 4. Regras e rotinas (AGENTS.md, rotinas/) só o dono edita, na main. O agente nunca as altera.
+
+## Falhas e repetição
+- No máximo 2 tentativas por comando que falhou. Na terceira, pare, anote o erro
+  exato no relatório e siga com o resto.
+- Antes de gravar um fato na memória, busque por ele: se já existe igual, não grave de novo.
+- Escrita que já foi feita (commit, arquivo no Drive, fato na memória) não se repete:
+  confirme que existe antes de tentar de novo.
 ```
 
 Limites: a rotina é lida da `main` (as regras vêm da versão do dono); só os arquivos de dados vêm da branch. Dois agentes nunca dividem a mesma branch. Conflito de merge provado (13/12/2026, 3ª rodada da `prova6`): o dono criou na `main` um arquivo que a branch também tinha mudado (add/add); o agente relatou `MERGE_MAIN: conflito`, abortou o merge, gravou só na branch e deu push, sem mexer na `main`. Efeito: enquanto o conflito existir, a branch não recebe as regras novas; avise o usuário no relatório e, se ele pedir, resolva o conflito por ele (não é um passo dele por padrão).
@@ -190,6 +198,15 @@ Como o proxy trabalha (provado com teste de eco no `httpbin.org`):
 - Pedido **sem** cabeçalho `Authorization`: o proxy **não injeta nada**. Pedido com o valor falso e **sem** o prefixo: não troca.
 - Formato `Bearer`: o Mem0 não aceita (quer `Token`), e o proxy responde 403 "virtual token cannot be sent via passthrough".
 - **Replace** troca só o valor. Para mudar prefixo, nome do cabeçalho ou host: Delete e criar de novo.
+
+# VIGIAR E CONFERIR (provado em 13/12/2026, mas só com Run Now e GitHub Action manual)
+
+Peças prontas em `modelos/`, copiadas para todo projeto de agentes:
+
+- **Aviso de execução sumida** (`.github/workflows/agente-vivo.yml` + `scripts/agente_vivo.py` + `agentes-ativos.txt`): a cada 3 h o GitHub olha a data do último commit de cada branch listada. Passou do limite, ou a branch não existe: abre uma issue `[agente-vivo] <nome> parou de rodar`; voltou a rodar: fecha a issue sozinho. **Ao ligar o horário de um agente (com OK do dono), acrescente a linha** `nome agente/<nome> <horas>` em `agentes-ativos.txt` (horas = intervalo entre rodadas + 2 h, ex.: diário = 26) e dê commit e push. **Ao pausar ou apagar, tire a linha**, senão o aviso reclama de um agente que está parado de propósito.
+- **Conferidor de relatório** (`scripts/conferir_relatorio.py`): ver Provas mínimas, item 8.
+- Provado: issue aberta e fechada de verdade (limite 0,01 h e depois 9999 h na `prova6`), lista vazia roda sem erro, 7 testes de unidade e a suíte inteira passam. **Não provado:** o e-mail que o GitHub manda ao dono por causa da issue (depende da configuração de notificações dele); o disparo pelo horário (`cron`), só o manual.
+- Peças que o mercado usa e o sistema **não tem**: teste repetido automático de regressão (o conferidor só olha o formato), rastro por passo, aprovação humana no meio da execução, limpeza da memória, teto duro de turnos por execução (só a cota da plataforma limita). Origem: pesquisa de 13/12/2026 (8 palestras do ai.engineer lidas; o restante veio da busca web e não foi conferido).
 
 # ARMADILHAS (sintoma, causa, o que fazer)
 
@@ -223,6 +240,7 @@ Diagnóstico do 401, em ordem: (1) segredo duplicado em outro nível; (2) Refres
 5. **Fontes da ideia:** se o agente lê o Drive ou o repositório, o relatório mostra a primeira linha de um arquivo conhecido (prova que achou, não que supôs).
 6. **Automation:** Run Now (com a Automation retomada); o resultado aparece como conversa nova no menu lateral do projeto (cerca de 30 s depois).
 7. **Segunda execução** lê o que a primeira gravou (o contador da rotina sobe).
+8. **Relatório conferido por script:** cole o relatório da conversa num arquivo e rode `python3 scripts/conferir_relatorio.py rotinas/<nome>.md <arquivo> --branch agente/<nome>`: confere que todo campo do molde veio preenchido e que o `REMOTO` é o hash que o GitHub tem de verdade.
 
 # O QUE NÃO ESTÁ PROVADO (não prometa)
 

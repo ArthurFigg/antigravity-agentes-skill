@@ -1,0 +1,4 @@
+# Agentes com horário ligado que o aviso `agente-vivo` deve vigiar.
+# Uma linha por agente: nome  branch  limite_em_horas  (passou do limite = abre issue).
+# Todas as Automations estão pausadas em 13/12/2026, então a lista está vazia.
+# Exemplo ao religar a noturna (roda 1x por dia): noturna agente/noturna 26
