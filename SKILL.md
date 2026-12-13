@@ -45,13 +45,13 @@ Leia o prompt da ideia e confira cada linha da tabela contra ele. Se o mapa de c
 |---|---|---|
 | Cada conversa é uma máquina Linux nova (usuário `antigravity`, `sudo` sem senha) | Provado | Nada fica no disco entre execuções: a memória precisa estar fora (Mem0, repositório, Drive) |
 | Memória no Mem0 (buscar, gravar, segunda execução lê a primeira) | Provado | Cabe. Contrato: metadados `origem`, `fonte`, `data`; `agent_id` = nome do agente; escrita no perfil compartilhado PROIBIDA até o usuário decidir quem pode |
-| Ler o repositório; escrever e dar push numa **branch** | Provado (push na `main` não foi testado) | Relatório pode morar no repositório; escolher branch ou `main` é decisão do usuário |
-| Ler arquivo do Drive pelo plugin Google Drive | Provado | Cabe. Escrever num **Google Doc** pelo plugin Google Docs: provado só por Run Now (12/12). Escrever outros arquivos no Drive: não testado |
+| Ler o repositório; escrever e dar push numa **branch** | Provado em branch. Push na `main` foi **recusado (403)** em 13/12/2026, mesmo com a `main` sem proteção no GitHub (causa não confirmada) | Relatório do agente vai para uma branch, nunca para a `main`. Ideia que exige a `main` não cabe sem outra prova |
+| Ler arquivo do Drive pelo plugin Google Drive | Provado | Cabe. Escrever num **Google Doc** pelo plugin Google Docs: provado (Run Now em 12/12 e agendado em 13/12). Criar um **arquivo `.txt`** no Drive: provado em 13/12 (`gdrive mutate upload`, conferido por fora). O agente não consegue apagar nem editar arquivo; quem limpa é você ou o dono do arquivo |
 | Acesso à internet pelos hosts liberados | Provado | Host novo precisa de segredo/permissão de rede |
 | Comando que "pediria aprovação" | Provado no preset Turbo: nada pede; `sudo` vira root; só falha o que o sistema nega | A segurança está no que o agente alcança (segredos, plugins, repositório), não em pedir licença. Ideia que depende de "o agente pede e eu aprovo" não cabe |
 | Automation agendada com o PC **desligado** | Provado em 13/12/2026 (uma noite, rodada das 1h: memória, Doc e branch) | Cabe. Ideia que exige **dias seguidos** sem pular ainda depende de prova (1 noite só) |
-| Custo na cota do Google AI Pro | Medido em um teste: execução curta ~1% da cota semanal e ~1,5% da de 5 h (estimativa) | Muitas execuções por dia ou leitura de muito Drive pode estourar; não medido |
-| Navegador web do agente | Não testado | Ideia que precisa clicar em site não cabe ainda |
+| Custo na cota do Google AI Pro | Medido: execução curta ~1% da cota semanal e ~1,5% da de 5 h; rodada com 4 tarefas (Drive, git, navegador, Mem0) ~3% de cada (números inteiros, estimativa) | Muitas execuções por dia ou muita leitura de Drive pode estourar. Rodada ainda maior que essa: não medida |
+| Navegador web do agente | **Não tem** (13/12/2026): só `google:browse`, um extrator de texto que recusou `https://example.com` | Ideia que precisa clicar em site ou ler página não cabe. Texto de site só por `curl`/`python` |
 
 **Veredito, em uma de três frases:** "cabe como está", "cabe com estes ajustes" (liste cada um e o porquê) ou "não cabe" (diga qual limite bate). Se depende de algo não provado, diga isso e proponha criar a prova **antes** do agente.
 
@@ -107,7 +107,7 @@ Ordem que importa:
 5. **Segredo de rede**, só se for serviço novo (ver receita). Você preenche tudo e para antes do campo da chave.
 6. **Rotina:** escreva `rotinas/<nome>.md` no molde de uma rotina de teste simples (`rotinas/eco.md`): identidade com o nome do agente, passos numerados, relatório de linhas fixas e as duas frases finais "Não peça aprovação" e "Se um comando for negado, anote em NEGADO e siga". Não repita o que está no `AGENTS.md`.
 7. **Commit e push**, direto, sem pedir a mensagem (skill `git-skill`, mensagem em português). Só pergunte se o commit tiver arquivo que não faz parte do pedido. A máquina da nuvem baixa o repositório do GitHub: arquivo que não foi enviado não existe para o agente.
-8. **Automation:** Automations > New. O campo de prompt de várias linhas só aceita pelo formulário da Automation (o campo da conversa envia no Enter: lá, só uma linha). Cole o texto de `rotinas/<nome>.md`, escolha modelo e horário, deixe **pausada**. A Automation guarda a **sua própria cópia** do prompt.
+8. **Automation:** pelo Chrome, Automations > New. Preencha: título, **projeto** (o padrão é "Standalone": troque pela seta para o repositório do agente), Add schedule e Instructions. O campo de instruções aceita **uma linha** que manda ler a rotina do repositório (provado em 13/12): `Leia o arquivo rotinas/<nome>.md do repositório e execute ao pé da letra.` Assim a rotina muda por commit, sem colar de novo. **Armadilha provada: o formulário cria a Automation LIGADA (Scheduled), não pausada.** Faça o Run Now e **pause logo em seguida**; só religue com o OK dele.
 9. **Provas** (abaixo). **O horário só liga com o OK do usuário no chat**, naquele momento: ligar faz o agente rodar sozinho todo dia e gasta cerca de 1 a 2% da cota por execução. Quando ele autorizar, ligue você, pelo interruptor da aba Automations (ver OPERAR O PAINEL PELO CHROME).
 
 # ARQUIVO `.md` QUE PASSA A VIVER COMO GOOGLE DOC
@@ -127,7 +127,7 @@ Como (etapas grandes: proponha e espere o OK):
 # CAMINHO B — Editar agente existente
 
 1. Veja o estado atual (`rotinas/<nome>.md` e a Automation). Mexa em uma coisa por vez.
-2. Mudou a rotina: edite o `.md`, faça commit e push **e cole o texto novo no prompt da Automation**. Os dois lugares são independentes: o `.md` do repositório não atualiza a Automation sozinho.
+2. Mudou a rotina: edite o `.md`, faça commit e push. Se a instrução da Automation for a linha que manda ler `rotinas/<nome>.md`, **não precisa colar nada**: ela lê a versão nova na próxima rodada. Se a Automation tiver o texto colado por inteiro, cole o texto novo nela: os dois lugares são independentes.
 3. Mudou regra comum: edite `AGENTS.md`, commit, push. Vale para todos os agentes na próxima conversa nova.
 4. Mudou segredo: ver receita. Depois de qualquer mudança em segredo: **Refresh all credentials** e **conversa nova** (cada conversa é uma máquina nova).
 5. Instalou plugin novo: vale em conversa normal nova, mas **não** em Automation já criada. Crie a Automation de novo.
@@ -180,6 +180,8 @@ Como o proxy trabalha (provado com teste de eco no `httpbin.org`):
 | Agente diz "plugin gdrive nao conectado" mesmo com o plugin em Added | A Automation guarda a própria lista de plugins da época em que foi criada (provado 12/12) | Criar a Automation de novo depois de instalar o plugin (conversa normal nova já pega) |
 | Plugin "instalado" mas o Drive não aparece | Foi instalado outro plugin (ex.: Google Docs no lugar do Google Drive) | Plugins > Installed: conferir o nome exato |
 | Run Now cinza | A Automation está **pausada** | Retomar, Run Now, pausar de novo |
+| Automation criada pelo formulário já está ligada | O formulário cria em Scheduled, ao contrário do que a documentação diz do comando `/automation` (provado 13/12) | Fazer o Run Now e pausar em seguida; conferir o contador de Scheduled |
+| Push na `main` dá 403 | O agente não consegue empurrar para a `main` (provado 13/12, causa não confirmada) | Mandar o agente usar uma branch |
 | Run Now não criou conversa | Clique durante o carregamento da página | Esperar carregar e clicar de novo |
 | `form_input` no campo da conversa dá "DIV is not a supported form input" | O campo é um editor, e Enter envia | Prompt de uma linha com `type` + Enter; multilinha só pelo formulário da Automation |
 | Abri a conversa errada | O menu lateral reordena | Conferir o título antes de ler |
@@ -200,8 +202,7 @@ Diagnóstico do 401, em ordem: (1) segredo duplicado em outro nível; (2) Refres
 # O QUE NÃO ESTÁ PROVADO (não prometa)
 
 - Rodar em **dias seguidos** sem pular: só 1 noite conferida (13/12/2026); depende de uma Automation de teste agendada por mais dias. (PC desligado e execução agendada: provados nessa noite.)
-- Escrever no Drive qualquer coisa que não seja um Google Doc; push na `main`; navegador web do agente. (Agente escrevendo num Google Doc e dando push em branch: provado por Run Now em 12/12 e agendado, com o PC desligado, em 13/12.)
-- Custo por execução maior que a execução curta de teste (só ela foi medida).
+- Push na `main` (recusado com 403), navegador web do agente (não existe) e rodada maior que a de 4 tarefas (só essa foi medida). Criar `.txt` no Drive e escrever em Google Doc estão provados.
 
 Se o agente novo depende de algum desses, **crie a prova antes do agente**.
 
@@ -214,7 +215,7 @@ Caminho provado (13/12/2026), Antigravity Web:
 1. Abra `https://antigravity.google.com/u/1/remote` numa aba do grupo do Chrome (o `u/1` é o índice da conta; confira o nome na tela inicial: "Welcome back, <nome>").
 2. **Conta errada é comum:** o Chrome pode abrir em outra conta Google (outra pessoa da casa). Clique no avatar, canto superior direito, e escolha a conta do usuário **que já está na lista**. Isso abre uma aba nova em `/u/N/remote`; feche a antiga e use `tabs_context_mcp` com `createIfEmpty` para pegar o grupo de novo (a aba nova fica fora do grupo). **Nunca digite senha nem adicione conta:** se a conta não estiver na lista, pare e peça que ele entre.
 3. O botão de alternar menu lateral (ícone no topo, Ctrl+B) abre: New Conversation, **Automations**, Plugins, Remote Control, Projects, Settings.
-4. **Automations** (`/u/N/remote/sidecars`): lista "Scheduled" e "Paused". Cada linha tem ▶ (Run Now), menu ⋮ e um **interruptor**. Para **pausar**, clique no interruptor: a linha desce para "Paused" (prova: o contador de Scheduled cai). Para ligar, o mesmo. Acima da lista: **Refresh all credentials** e **New**. Prefira pausar a apagar; apagar só com OK dele no chat.
+4. **Automations** (`/u/N/remote/sidecars`): lista "Scheduled" e "Paused". Cada linha tem ▶ (Run Now), menu ⋮ e um **interruptor**. Para **pausar**, clique no interruptor: a linha desce para "Paused" (prova: o contador de Scheduled cai). Para ligar, o mesmo. Acima da lista: **Refresh all credentials** e **New**. **Criar:** New abre o formulário (título, projeto, schedule, instruções, Create); o seletor de projeto só abre ao clicar na **seta**. Depois do Run Now, a conversa aparece no menu lateral em ~10 s e o resultado em ~1 min. Prefira pausar a apagar; apagar só com OK dele no chat.
 5. `antigravity.google` (sem `.com`) é só a vitrine: o botão "Abrir app da Web" leva ao `.com`. O CLI `agy` **não** tem comando para Automations (só `plugin`, `mcp`, `remote-control`, `usage`...), e `~/.gemini/config/sidecars` é de Automation **local** (a da nuvem não aparece lá).
 
 Cuidados:
