@@ -51,7 +51,7 @@ Leia o prompt da ideia e confira cada linha da tabela contra ele. Se o mapa de c
 | Comando que "pediria aprovação" | Provado no preset Turbo: nada pede; `sudo` vira root; só falha o que o sistema nega | A segurança está no que o agente alcança (segredos, plugins, repositório), não em pedir licença. Ideia que depende de "o agente pede e eu aprovo" não cabe |
 | Automation agendada com o PC **desligado** | Provado em 13/12/2026 (uma noite, rodada das 1h: memória, Doc e branch) | Cabe. Ideia que exige **dias seguidos** sem pular ainda depende de prova (1 noite só) |
 | Custo na cota do Google AI Pro | Medido: execução curta ~1% da cota semanal e ~1,5% da de 5 h; rodada com 4 tarefas (Drive, git, navegador, Mem0) ~3% de cada (números inteiros, estimativa) | Muitas execuções por dia ou muita leitura de Drive pode estourar. Rodada ainda maior que essa: não medida |
-| Navegador web do agente | **Não apareceu** na rodada de Automation (13/12/2026): só `google:browse`, um extrator de texto, que recusou `https://example.com`. A documentação diz que Remote Agents têm navegador embutido; causa não confirmada (pode ser a rodada sem supervisão, que nega o que pediria aprovação). Falta testar em conversa normal com `/browser` | Não prometa navegador. Texto de site só por `curl` ou `python` |
+| Navegador web do agente | **Em conversa normal funciona** (13/12/2026): `/browser abra https://example.com ...` abriu a página numa aba do painel e leu título e primeira frase certos. **Na rodada de Automation não apareceu** (só `google:browse`, extrator de texto, que recusou `https://example.com`) | Navegador só em conversa com o usuário presente. Agente agendado não depende dele: texto de site por `curl` ou `python` |
 
 **Veredito, em uma de três frases:** "cabe como está", "cabe com estes ajustes" (liste cada um e o porquê) ou "não cabe" (diga qual limite bate). Se depende de algo não provado, diga isso e proponha criar a prova **antes** do agente.
 
@@ -165,7 +165,7 @@ Provado com a rotina `prova6` (2 rodadas por Run Now, máquina nova em cada uma)
 4. Regras e rotinas (AGENTS.md, rotinas/) só o dono edita, na main. O agente nunca as altera.
 ```
 
-Limites: a rotina é lida da `main` (as regras vêm da versão do dono); só os arquivos de dados vêm da branch. Dois agentes nunca dividem a mesma branch. Conflito de merge não foi testado; o bloco manda abortar e avisar.
+Limites: a rotina é lida da `main` (as regras vêm da versão do dono); só os arquivos de dados vêm da branch. Dois agentes nunca dividem a mesma branch. Conflito de merge provado (13/12/2026, 3ª rodada da `prova6`): o dono criou na `main` um arquivo que a branch também tinha mudado (add/add); o agente relatou `MERGE_MAIN: conflito`, abortou o merge, gravou só na branch e deu push, sem mexer na `main`. Efeito: enquanto o conflito existir, a branch não recebe as regras novas; avise o usuário no relatório e, se ele pedir, resolva o conflito por ele (não é um passo dele por padrão).
 
 # RECEITA DO SEGREDO DE REDE (provada com o Mem0)
 
@@ -227,7 +227,7 @@ Diagnóstico do 401, em ordem: (1) segredo duplicado em outro nível; (2) Refres
 # O QUE NÃO ESTÁ PROVADO (não prometa)
 
 - Rodar em **dias seguidos** sem pular: só 1 noite conferida (13/12/2026); depende de uma Automation de teste agendada por mais dias. (PC desligado e execução agendada: provados nessa noite.)
-- Push na `main` (recusado com 403), navegador web do agente (não apareceu na Automation; falta testar em conversa normal) e rodada maior que a de 4 tarefas (só essa foi medida). Criar `.txt` no Drive e escrever em Google Doc estão provados.
+- Push na `main` (recusado com 403), navegador web dentro de uma Automation (não apareceu; em conversa normal funciona) e rodada maior que a de 4 tarefas (só essa foi medida). Criar `.txt` no Drive e escrever em Google Doc estão provados.
 
 Se o agente novo depende de algum desses, **crie a prova antes do agente**.
 

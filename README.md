@@ -27,6 +27,6 @@ Copie `SKILL.md` para uma pasta chamada `agente-antigravity` dentro das skills d
 
 - Tudo foi provado em uma única conta, em 12 e 13/12/2026. O Antigravity muda rápido; confira antes de confiar.
 - **Provado em 13/12/2026:** uma Automation agendada rodou sozinha à 1h com o computador desligado, gravou na memória do Mem0, acrescentou uma linha num Google Doc e deu push numa branch (uma noite só).
-- Ainda **não provados**: rodar em dias seguidos sem pular, o agente escrever no Drive qualquer coisa que não seja um Google Doc, push na `main` e navegador web do agente. A skill manda criar a prova antes do agente quando a ideia depende de um desses.
+- Ainda **não provados**: rodar em dias seguidos sem pular, o agente escrever no Drive qualquer coisa que não seja um Google Doc, push na `main` (o GitHub recusou) e navegador web dentro de uma Automation (em conversa normal funciona). A skill manda criar a prova antes do agente quando a ideia depende de um desses.
 - A skill foi escrita em português e com as preferências de quem a criou (uma pergunta por vez, decisão em aberto sem recomendação). Ajuste ao seu jeito.
 - Projeto pessoal, sem ligação com o Google, o Antigravity ou o Mem0.
